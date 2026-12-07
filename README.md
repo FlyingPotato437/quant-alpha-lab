@@ -1,0 +1,119 @@
+# Quant Alpha Lab
+
+Empirical, zero-lookahead quantitative strategy research across **prediction markets** (Kalshi & Polymarket), **crypto perpetuals** (Hyperliquid, OKX, Deribit DVOL), and **7.9 years of multi-asset equities/crypto/volatility** (2019–2026).
+
+Every strategy is backtested on **100% live public API historical data** with exact exchange fee formulas, FIFO queue-cleared fill physics, realistic slippage/borrowing costs, and strict chronological **60% Train → 40% Out-of-Sample (OOS)** splits. Both surviving edges and empirically debunked strategies are reported verbatim.
+
+---
+
+## Executive Summary
+
+Across **80+ strategy variants** spanning 6 orthogonal families:
+- **3 genuine edges survived strict OOS, fee stress tests, and multi-regime validation:**
+  1. **Delta-Neutral Crypto Perpetual Funding Carry** (Long Spot + Short Perp, 72h trailing persistence filter, Top-4/5 funding-weighted): **+25.9% to +32.8% annualized OOS** (`Sharpe 9.6–10.8`, `MaxDD 0.20%–0.21%`, `p < 0.0005`) on 32 high-volume perps, **+11.3% to +14.5% OOS** (`Sharpe 10.7`, `p < 1e-5`) over 200 days of blue-chips, and **+18.0%–24.3% OOS** even under **12 bps brutal taker fees**.
+  2. **Cross-Exchange Perp-vs.-Perp Funding Arb (Hyperliquid vs. OKX)**: Bear-market-proof complement using a **72h trailing spread + 72h minimum hold + Maker execution (2 bps)** — **+4.2% annualized OOS** (`Sharpe 12.34`, `MaxDD 0.04%`, `p = 0.00006`). Taker fees (12 bps) kill the edge (`-0.9%`).
+  3. **7.9-Year Multi-Asset Walk-Forward (`2019–2026`)**: **Vol-Targeted BTC Trend** (`+50.9%` Train / `+26.1%` OOS, `Sharpe 1.09`) and a **4-Sleeve Quant Composite** (Macro Trend + BTC Trend + QQQ Overnight Drift + Top-4 Vol-Adj Leaders: `+18.0%` Train / `+11.5%` OOS, `Sharpe 1.10`, `MaxDD 9.8%` — half SPY's `19.0%` drawdown).
+- **Most hyped retail prediction-market & stat-arb bots failed OOS once hidden look-ahead bias, queue priority, and adverse fill selection were modeled:** Kalshi `KXBTC15M` 15-minute bots, Kalshi raw/anchored NWS weather bots, Kalshi weather longshot maker fading, Polymarket late-stage bonding & live NegRisk arbs, crypto PCA stat-arb, VIX contango carry (`SVXY`), and 24h cross-sectional crypto reversal.
+
+---
+
+## Master OOS Leaderboard
+
+| Strategy Family & Variant | Dataset & OOS Window | Train Ann / Sh | **Strict OOS Ann (or ROI)** | **OOS MaxDD** | **OOS Sharpe** | **t-stat / p-val** | Status |
+|---|---|---:|---:|---:|---:|---:|---|
+| **HL Spot-Perp Carry 2.0x High-Carry Top-4 (6bp)** (`C6`) | 32 High-Vol Perps (48d OOS) | +67.5% / 19.76 | **+32.8% ann** | **0.21%** | **9.58** | 3.51 / `0.00045` | **SURVIVED** |
+| **HL Spot-Perp Carry 1.5x Weighted Top-5 (6bp)** (`C4`) | 32 High-Vol Perps (48d OOS) | +46.7% / 18.91 | **+25.9% ann** | **0.20%** | **10.81** | 3.96 / `0.00008` | **SURVIVED** |
+| **HL Spot-Perp Carry 2.0x Taker Stress (12bp)** (`C7`) | 32 High-Vol Perps (48d OOS) | +52.1% / 16.04 | **+24.3% ann** | **0.30%** | **7.19** | 2.64 / `0.00840` | **SURVIVED** |
+| **HL Spot-Perp Carry 1.5x (200d Blue-Chips, 6bp)** (`C4`) | 25 Blue-Chips (80d OOS) | +12.2% / 11.83 | **+11.3% ann** | **0.08%** | **10.72** | 5.05 / `<0.00001` | **SURVIVED** |
+| **HL Isolated Spot+3xPerp + 4.2% T-Bill (0.75x)** (`C2`) | 32 High-Vol Perps (48d OOS) | +20.4% / 19.38 | **+12.2% ann** | **0.08%** | **11.33** | 4.15 / `0.00003` | **SURVIVED** |
+| **HL vs. OKX Perp Arb 72h Hold (2x, Maker 2bp)** (`XEX-M1`) | 25 Perps 96d Overlap (38d OOS) | +7.2% / 10.24 | **+4.2% ann** | **0.04%** | **12.34** | 4.03 / `0.00006` | **SURVIVED (Maker)** |
+| **BTC Vol-Targeted Trend (50d SMA + 21d Mom)** (`Q5`) | 7.9yr Daily (2024–2026 OOS) | +50.9% / 1.55 | **+26.1% ann** | 19.06% | **1.09** | 1.86 / `0.063` | **SURVIVED** |
+| **4-Sleeve Macro/BTC/Overnight/Leaders Composite** (`M5`) | 7.9yr Daily (2024–2026 OOS) | +18.0% / 1.63 | **+11.5% ann** | **9.84%** | **1.10** | 1.88 / `0.060` | **SURVIVED** |
+| **QQQ Overnight Drift (SPY > 200d + SHY)** (`Q1`) | 7.9yr Daily (2024–2026 OOS) | +4.5% / 0.52 | **+13.4% ann** | **10.38%** | **1.14** | 1.95 / `0.052` | **SURVIVED** |
+| *Benchmark: SPY Buy & Hold* | 7.9yr Daily (2024–2026 OOS) | +11.8% / 0.61 | +15.7% ann | 19.00% | 0.99 | 1.69 / `0.091` | Benchmark |
+| Kalshi `KXBTC15M` Leading Maker Queue-Cleared (1,000 win) | 1,000 Settled Windows (`$0` fee) | -1.2¢ to -5.4¢ | **-3.27¢ to +0.70¢** | — | — | `p = 0.36–0.83` | **FAILED (Adv. sel.)** |
+| Kalshi `KXBTC15M` Dip-Catching Maker (`Bid -5¢/-10¢`) | 1,000 Settled Windows | -4.4¢ to -9.2¢ | **-1.7¢ to -5.5¢** | — | — | Negative both | **FAILED (Toxic flow)** |
+| Kalshi `KXBTC15M` Paired YES+NO (`<=96¢`) | 178 OOS 15m Markets | — | **-39.0% ROI** | — | — | — | **FAILED (Unhedged leg)** |
+| Kalshi 7-City Weather Raw NWS `NBS`/`GFS` MOS | 2,898 Contracts (1,176 OOS) | — | **-5% to -29% ROI** | — | < 0 | — | **FAILED (Kalshi sharper)** |
+| Kalshi Weather Market-Anchored 12Z–06Z Rev (`WA1`) | 50 OOS Weather Trades | — | **-30.6% ROI** | — | -8.49 | -1.83 / `0.067` | **FAILED (Priced in)** |
+| Kalshi Weather Maker Longshot Fade `[1–10¢]` (69d Audit) | 445 Verified Fills (69d) | -0.83% / -1.72 | +0.04% ROI (69d) | $422 | 0.08 | 0.04 / `0.972` | **FAILED (Adv. sel.)** |
+| Polymarket Late-Stage Bonding (`T-12h`, Zero-UMA-Leak) | 249 Resolved Mkts (`>=$100k`) | — | **-9.53% ROI** | 90.5% | — | — | **FAILED (Tail upset)** |
+| HL `Carry24 + Rev24` (200d Extension) | 25 Perps 200d (80d OOS) | **-24.8% / -1.71** | +64.5% ann | 5.07% | 2.33 | 1.10 / `0.273` | **FAILED (Regime flip)** |
+| HL Avellaneda-Lee PCA Stat-Arb (`HL3a`) | 25 Perps 200d (80d OOS) | -31.6% / -2.51 | **-4.0% ann** | 7.94% | -0.19 | -0.09 / `0.928` | **FAILED** |
+| HL Neg-Funding Squeeze Breakout (`HL6`) | 25 Perps 200d (80d OOS) | +30.6% / 1.21 | **-73.1% ann** | 28.95% | -4.96 | -2.34 / `0.019` | **FAILED (Overfit)** |
+| VIX Contango Carry (`SVXY`) | 7.9yr Daily (2024–2026 OOS) | Positive | **-20.1% to -41.4%** | — | < 0 | — | **FAILED (Vol shocks)** |
+
+---
+
+## Visual Research Highlights
+
+### 1. Delta-Neutral Funding Carry & Cross-Exchange Fee Frontier
+![Delta-Neutral Funding Carry OOS & HL-vs-OKX Fee Stress](charts/01_funding_carry_oos.png)
+- **Liquidation Spike Audit (`bt_13_iteration3_deep_alpha.py`):** While holding active short perp legs, the worst single-coin jump was **+12.2% in 1 hour** and **+33.0% in 24 hours** — demonstrating why isolated 3x perp margin risks sudden liquidation without auto-rebalancing, whereas Unified Portfolio Margin (`1.5x–2.0x`) absorbs `+33%` moves cleanly.
+- **Monthly OOS Consistency (`C4`, Top-35 Perps):** Every OOS month positive (`2026-10: +0.73%`, `2026-11: +2.11%`, `2026-12: +0.28%`).
+
+### 2. Kalshi `KXBTC15M` Microstructure Audit (1,000 Windows + 30,000 Tape Trades)
+![Kalshi KXBTC15M Microstructure & Risk-of-Ruin Audit](charts/02_kxbtc15m_microstructure_audit.png)
+- **Live Orderbook Microstructure:** Median volume across 1,000 settled windows is **5.04M contracts/window** with a **1.00¢ spread** (`0.50¢` half-spread) and **3,000–9,200 institutional contracts** at every 1¢ tick, against a **9.58¢/minute average mid-price jump** (p90 `20.0¢`) — a **19:1 volatility-to-half-spread ratio**.
+- **Adverse Selection & Real Tape:** Moving from naive 100%-fill assumptions to FIFO queue-cleared trade-through fills (`low <= bid - 1¢`) subtracts **`-1.1¢` to `-2.4¢/contract`**. Across **30,000 real final-2-minute trades (`25.98M` contracts)**, aggregate realized Maker EV was only **`+0.126¢/contract`**.
+- **Variance & Half-Kelly:** Trading 2,000 contracts × 96 windows/day at 75¢ carries a **`$8,369/day` PnL standard deviation** — giving a **35.0% 90-day ruin probability on `$20k`** even under a hypothetical `+1.00¢` edge.
+
+### 3. 7.9-Year Multi-Asset Walk-Forward (`2019–2026`)
+![7.9-Year Multi-Asset Walk-Forward Equity Curve & Annual Returns](charts/03_multiaset_7yr_walkforward.png)
+- **Strict 5-Year Train (`2019–2023`) → 3-Year OOS (`2024–2026`)** with transaction costs (`10bp` crypto / `5bp` equities), realistic `5.5%` leverage borrow cost, and `SHY` cash yield when flat.
+
+---
+
+## Five Subtle Backtest & Microstructure Traps Caught
+
+1. **Open-Meteo Same-Day Forecast Stitching (Look-Ahead Trap):** `historical-forecast-api` blends same-day 12Z/18Z initializations into `daily.temperature_2m_max`, creating a fake **+60.6% ROI / Sharpe 9.70** weather illusion. Switching to strictly timestamp-verified IEM NWS `NBS`/`GFS` MOS runs (`bt_06_weather_zero_lookahead.py`) showed Kalshi's own OOS Brier (`0.083`) beats raw MOS (`0.118`).
+2. **Hyperliquid 1-Minute Candle Timestamp Alignment (60s Look-Ahead Trap):** Bar timestamp `t` is candle *open* time (close is `t+60s`), leaking 60 seconds of future BTC price into Kalshi `end_period_ts`. Indexing strictly on `close_ts = t + 60` (`bt_02b_btc15m_strict.py`) exposed that Kalshi `KXBTC15M` (`Brier 0.1466`) beats causal 1m `N(d2)` (`0.1490`).
+3. **Kalshi `0.00`/`1.00` Settlement Candlestick Fill Illusion:** Checking resting limit fills against `yes_bid.low` / `yes_ask.high` triggers false 100% fills on empty/settlement ticks (making `Bid - 10¢` look like `+10.58¢/ct`). Restricting fills to actual `volume > 0` trade prints before `close_ts` (`bt_14_kxbtc15m_leading_maker_audit.py`) flipped it to `-5.20¢/ct`.
+4. **Adverse Fill Selection on Passive Weather Longshot Fading:** Across 69 days (445 verified Maker fills vs. 726 Taker trades in `bt_12_weather_anchored.py`), Taker (`+0.24%` ROI) actually beat passive Maker (`+0.04%`, `p = 0.97`, Bootstrap 95% CI `[-$904, +$848]`) because resting NO bids preferentially fill when forecasts shift toward the tail bracket.
+5. **Polymarket `negRiskAugmented` + Duration Illusion:** Live scanning 34 active multi-outcome NegRisk events (`bt_10_polymarket_and_kalshi_calibration.py`) flagged `Democratic Presidential Nominee 2028` at `SumAsk = 0.928` (`+7.2¢`) — which is not risk-free arb, but unlisted-candidate wipeout risk plus 1.6-year capital lockup (`~4.8%` APY ≈ T-bills). Near-dated complete events traded within `0.1¢–0.5¢` of `$1.00`.
+
+---
+
+## Repository Structure
+
+```text
+quant-alpha-lab/
+├── bt_common.py                              # Exact Kalshi quadratic fee engine & daily Sharpe/MaxDD/t-stat
+├── fetch_external_data.py                    # Public API fetcher (IEM NWS CLI/ASOS, Open-Meteo, Hyperliquid, Deribit)
+├── fetch_kalshi_data.py                      # Rate-limited Kalshi weather, KXBTC15M/KXETH15M, and KXBTCD fetcher
+├── bt_06_weather_zero_lookahead.py           # Zero-lookahead timestamped NWS NBS/GFS MOS weather backtest (2,898 mkts)
+├── bt_12_weather_anchored.py                 # Market-anchored revision + 69-day Kalshi FLB bootstrap & adverse-selection audit
+├── bt_02b_btc15m_strict.py                   # Causal 15-min KXBTC15M/KXETH15M + KXBTCD options-implied & paired arb audit
+├── bt_14_kxbtc15m_leading_maker_audit.py     # 1,000-window KXBTC15M fill-physics audit + 30,000-trade tape + Kelly/ruin
+├── bt_10_polymarket_and_kalshi_calibration.py# Zero-UMA-lookahead Polymarket CLOB calibration + live NegRisk scanner
+├── bt_09_cross_exchange_funding_arb.py       # 200d Hyperliquid stat-arb (PCA, Carry+Rev, Squeeze) & HL-vs-OKX funding arb
+├── bt_11_equities_high_sharpe_iter2.py       # 7.9-year US equities, overnight drift, and BTC vol-targeted trend
+├── bt_13_iteration3_deep_alpha.py            # Master stress test: PM carry + liquidation audit, 96d HL/OKX, 7.9yr walk-forward
+├── generate_charts.py                        # Reproduces all 3 research figures in charts/
+├── charts/                                   # Publication-grade PNG figures embedded above
+└── data/results_*.json                       # Compact verified JSON outputs from every experiment
+```
+
+## Quickstart
+
+```bash
+pip install -r requirements.txt
+
+# 1. Fetch fresh historical datasets from live public APIs (no API keys required)
+python3 fetch_external_data.py
+python3 fetch_kalshi_data.py
+
+# 2. Run flagship stress tests and microstructure audits
+python3 bt_13_iteration3_deep_alpha.py
+python3 bt_14_kxbtc15m_leading_maker_audit.py
+python3 bt_06_weather_zero_lookahead.py
+python3 bt_12_weather_anchored.py
+python3 bt_10_polymarket_and_kalshi_calibration.py
+
+# 3. Regenerate charts
+python3 generate_charts.py
+```
+
+---
+
+*Disclaimer: Quantitative research and empirical backtesting for educational and research purposes only—not financial advice. Check venue regulatory eligibility and personal trading compliance before deploying live capital.*

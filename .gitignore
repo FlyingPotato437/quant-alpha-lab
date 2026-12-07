@@ -1,0 +1,16 @@
+# Ignore local raw API data caches, superseded scratch scripts, and Python artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+archive/
+
+# Exclude multi-MB raw API caches; keep compact verified JSON backtest summaries
+data/*
+!data/results_btc15m_strict.json
+!data/results_equities_iter2.json
+!data/results_hl_200d_xex.json
+!data/results_iteration3_final.json
+!data/results_kxbtc15m_leading_maker_audit.json
+!data/results_weather_anchored.json
+!data/results_weather_zero_lookahead.json
