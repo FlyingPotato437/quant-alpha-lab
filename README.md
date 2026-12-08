@@ -93,6 +93,10 @@ quant-alpha-lab/
 ├── kalshi_lip_quoter.py                      # Production Kalshi LIP quoter (exact top-target_size scoring, post_only=True, RSA-PSS)
 ├── bt_15_kalshi_lip_backtest.py              # 7-day real hourly candlestick replay of Kalshi LIP rewards vs. adverse selection
 ├── scan_evm_mev_lvr.py                       # Live EVM MEV scanner (1m CEX-DEX LVR + direct eth_getLogs liquidations + DeFiLlama TVL)
+├── mev_searcher/                             # Option 2 MEV Suite: HyperEVM (HyperLend) + Ink L2 (Tydro) Flash-Loan & LVR Engine
+│   ├── liq_monitor.py                        # Multi-chain borrower indexer + single-call Multicall3 Health-Factor monitor
+│   ├── hyperevm_lvr_monitor.py               # Sub-second HyperCore l2Book vs. HyperEVM slot0()/globalState() LVR monitor
+│   └── contracts/AaveV3FlashLiquidator.sol   # Atomic zero-principal Aave V3 flash-loan liquidator (HyperLend & Tydro)
 ├── generate_charts.py                        # Reproduces all 3 research figures in charts/
 ├── charts/                                   # Publication-grade PNG figures embedded above
 └── data/results_*.json                       # Compact verified JSON outputs from every experiment

@@ -1,0 +1,505 @@
+{
+  "timestamp_utc": "2026-12-08T13:09:12.284166+00:00",
+  "protocols": {
+    "hyperlend_hyperevm": {
+      "name": "HyperLend (HyperEVM)",
+      "head_block": 53352866,
+      "n_reserves": 18,
+      "avg_liq_bonus_pct": 11.6,
+      "reserves": [
+        {
+          "asset": "0x5555555555555555555555555555555555555555",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "ltv_pct": 65.0,
+          "liq_thr_pct": 81.47,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+          "symbol": "wstHYPE",
+          "decimals": 18,
+          "ltv_pct": 59.0,
+          "liq_thr_pct": 74.0,
+          "liq_bonus_pct": 15.0
+        },
+        {
+          "asset": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+          "symbol": "UBTC",
+          "decimals": 8,
+          "ltv_pct": 59.0,
+          "liq_thr_pct": 65.5,
+          "liq_bonus_pct": 20.0
+        },
+        {
+          "asset": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+          "symbol": "UETH",
+          "decimals": 18,
+          "ltv_pct": 65.0,
+          "liq_thr_pct": 75.5,
+          "liq_bonus_pct": 15.0
+        },
+        {
+          "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+          "symbol": "USDe",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+          "symbol": "USD\u20ae0",
+          "decimals": 6,
+          "ltv_pct": 62.0,
+          "liq_thr_pct": 71.4,
+          "liq_bonus_pct": 8.0
+        },
+        {
+          "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+          "symbol": "sUSDe",
+          "decimals": 18,
+          "ltv_pct": 59.0,
+          "liq_thr_pct": 68.0,
+          "liq_bonus_pct": 8.0
+        },
+        {
+          "asset": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+          "symbol": "USDHL",
+          "decimals": 6,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+          "symbol": "kHYPE",
+          "decimals": 18,
+          "ltv_pct": 59.0,
+          "liq_thr_pct": 74.0,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x0ad339d66bf4aed5ce31c64bc37b3244b6394a77",
+          "symbol": "USR",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0x311db0fde558689550c68355783c95efdfe25329",
+          "symbol": "PT-kHYPE-13NOV2025",
+          "decimals": 18,
+          "ltv_pct": 0.05,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0xb7379d395f3c83952ad794896205f7e33e358735",
+          "symbol": "PT-sUSDE-25SEP2025",
+          "decimals": 18,
+          "ltv_pct": 0.05,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x068f321fa8fb9f0d135f290ef6a3e2813e1c8a29",
+          "symbol": "USOL",
+          "decimals": 9,
+          "ltv_pct": 56.0,
+          "liq_thr_pct": 64.54,
+          "liq_bonus_pct": 20.0
+        },
+        {
+          "asset": "0xd8fc8f0b03eba61f64d08b0bef69d80916e5dda9",
+          "symbol": "beHYPE",
+          "decimals": 18,
+          "ltv_pct": 59.0,
+          "liq_thr_pct": 74.0,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+          "symbol": "USDC",
+          "decimals": 6,
+          "ltv_pct": 62.0,
+          "liq_thr_pct": 71.4,
+          "liq_bonus_pct": 8.0
+        },
+        {
+          "asset": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+          "symbol": "USDH",
+          "decimals": 6,
+          "ltv_pct": 62.0,
+          "liq_thr_pct": 71.4,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0xea84ca9849d9e76a78b91f221f84e9ca065fc9f5",
+          "symbol": "PT-kHYPE-19MAR2026",
+          "decimals": 18,
+          "ltv_pct": 0.05,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x50fc4edc6346f36993bb30fe60e932504ed17391",
+          "symbol": "PT-kHYPE-24SEP2026",
+          "decimals": 18,
+          "ltv_pct": 0.05,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        }
+      ],
+      "borrowers_indexed": 4,
+      "active_accounts_gt100": 0,
+      "total_debt_indexed_usd": 0,
+      "multicall3_ms": 10025.7,
+      "recent_liquidations": 0,
+      "competing_bots": [],
+      "underwater_count": 0,
+      "danger_hf_lt_105_count": 0,
+      "danger_hf_lt_115_count": 0,
+      "danger_hf_lt_115_debt_usd": 0,
+      "est_flash_profit_if_15pct_dip_usd": 0,
+      "riskiest_accounts": []
+    },
+    "tydro_ink": {
+      "name": "Tydro (Ink L2)",
+      "head_block": 63237039,
+      "n_reserves": 14,
+      "avg_liq_bonus_pct": 7.79,
+      "reserves": [
+        {
+          "asset": "0x4200000000000000000000000000000000000006",
+          "symbol": "WETH",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 83.0,
+          "liq_bonus_pct": 7.5
+        },
+        {
+          "asset": "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98",
+          "symbol": "kBTC",
+          "decimals": 8,
+          "ltv_pct": 85.0,
+          "liq_thr_pct": 87.0,
+          "liq_bonus_pct": 5.0
+        },
+        {
+          "asset": "0x0200c29006150606b650577bbe7b6248f58470c1",
+          "symbol": "USD\u20ae0",
+          "decimals": 6,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 78.0,
+          "liq_bonus_pct": 4.5
+        },
+        {
+          "asset": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+          "symbol": "USDG",
+          "decimals": 6,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+          "symbol": "GHO",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0x2d270e6886d130d724215a266106e6832161eaed",
+          "symbol": "USDC",
+          "decimals": 6,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0xa3d68b74bf0528fdd07263c60d6488749044914b",
+          "symbol": "weETH",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x9f0a74a92287e323eb95c1cd9ecdbeb0e397cae4",
+          "symbol": "wrsETH",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x2416092f143378750bb29b79ed961ab195cceea5",
+          "symbol": "ezETH",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.1,
+          "liq_bonus_pct": 10.0
+        },
+        {
+          "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+          "symbol": "sUSDe",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+          "symbol": "USDe",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0xae4efbc7736f963982aacb17efa37fcbab924cb3",
+          "symbol": "SolvBTC",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 75.0,
+          "liq_bonus_pct": 7.5
+        },
+        {
+          "asset": "0x8a76fe7fa6da27f85a626c5c53730b38d13603d7",
+          "symbol": "syrupUSDT",
+          "decimals": 6,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        },
+        {
+          "asset": "0xad09cd20e513e4d8cb78036f77ab9afde8555929",
+          "symbol": "kHYPE",
+          "decimals": 18,
+          "ltv_pct": 0.0,
+          "liq_thr_pct": 0.0,
+          "liq_bonus_pct": 0.0
+        }
+      ],
+      "borrowers_indexed": 27,
+      "active_accounts_gt100": 20,
+      "total_debt_indexed_usd": 56133363.8,
+      "multicall3_ms": 249.8,
+      "recent_liquidations": 3,
+      "competing_bots": [
+        "0x4b7b58ba3390c9d30dd7e9e5fe8c0861f4b19fcf",
+        "0xaa1ee1039051a0b230ef8fab01952830399fa2e9"
+      ],
+      "underwater_count": 0,
+      "danger_hf_lt_105_count": 1,
+      "danger_hf_lt_115_count": 2,
+      "danger_hf_lt_115_debt_usd": 56020013.73,
+      "est_flash_profit_if_15pct_dip_usd": 2096757.5,
+      "riskiest_accounts": [
+        {
+          "borrower": "0x2c106367ec891c1d7de2d2c3cf5f369845f5db1e",
+          "col_usd": 62304686.44,
+          "debt_usd": 56019788.19,
+          "liq_thr_pct": 93.0,
+          "hf": 1.0343,
+          "drop_to_liq_pct": 3.32,
+          "max_liq_debt_usd": 28009894.1,
+          "est_flash_profit_usd": 2096740.63
+        },
+        {
+          "borrower": "0xb143f6ca55358fac056eca7ac1a228a1f018b048",
+          "col_usd": 285.86,
+          "debt_usd": 225.54,
+          "liq_thr_pct": 87.0,
+          "hf": 1.1027,
+          "drop_to_liq_pct": 9.31,
+          "max_liq_debt_usd": 225.54,
+          "est_flash_profit_usd": 16.87
+        },
+        {
+          "borrower": "0xe72dfe268552aaf4a4dc37cebb0608c16a6c43c5",
+          "col_usd": 198.86,
+          "debt_usd": 157.21,
+          "liq_thr_pct": 93.0,
+          "hf": 1.1764,
+          "drop_to_liq_pct": 14.99,
+          "max_liq_debt_usd": 157.21,
+          "est_flash_profit_usd": 11.76
+        },
+        {
+          "borrower": "0xfeb56edf9b3a7568c71ba8c153b84dc57178c72d",
+          "col_usd": 5908.4,
+          "debt_usd": 3690.41,
+          "liq_thr_pct": 87.0,
+          "hf": 1.3929,
+          "drop_to_liq_pct": 28.21,
+          "max_liq_debt_usd": 1845.2,
+          "est_flash_profit_usd": 138.12
+        },
+        {
+          "borrower": "0x59e147ec5bb417745356a1e2d9433f3a07d74419",
+          "col_usd": 2367.9,
+          "debt_usd": 1444.09,
+          "liq_thr_pct": 87.0,
+          "hf": 1.4265,
+          "drop_to_liq_pct": 29.9,
+          "max_liq_debt_usd": 1444.09,
+          "est_flash_profit_usd": 108.09
+        },
+        {
+          "borrower": "0x6143821f107559c2be6084bc425896089a895a1c",
+          "col_usd": 6865.85,
+          "debt_usd": 3813.87,
+          "liq_thr_pct": 87.0,
+          "hf": 1.5662,
+          "drop_to_liq_pct": 36.15,
+          "max_liq_debt_usd": 1906.93,
+          "est_flash_profit_usd": 142.74
+        },
+        {
+          "borrower": "0x5ed5b09101d6ea3ac451fb79f12c77de83996705",
+          "col_usd": 3640.64,
+          "debt_usd": 2001.14,
+          "liq_thr_pct": 87.0,
+          "hf": 1.5828,
+          "drop_to_liq_pct": 36.82,
+          "max_liq_debt_usd": 1000.57,
+          "est_flash_profit_usd": 74.89
+        },
+        {
+          "borrower": "0xf05454c3d16090b652cf5389c9ee520cec477e5e",
+          "col_usd": 3070.26,
+          "debt_usd": 1584.37,
+          "liq_thr_pct": 87.0,
+          "hf": 1.6859,
+          "drop_to_liq_pct": 40.69,
+          "max_liq_debt_usd": 1584.37,
+          "est_flash_profit_usd": 118.59
+        },
+        {
+          "borrower": "0xd2ef962a3281406d73e6d4dcc1a794c550b5aed6",
+          "col_usd": 12811.86,
+          "debt_usd": 6586.09,
+          "liq_thr_pct": 87.0,
+          "hf": 1.6924,
+          "drop_to_liq_pct": 40.91,
+          "max_liq_debt_usd": 3293.04,
+          "est_flash_profit_usd": 246.5
+        },
+        {
+          "borrower": "0x9e250d76164296d5cfb38be01644855f6b5908b3",
+          "col_usd": 17000.25,
+          "debt_usd": 8004.71,
+          "liq_thr_pct": 87.0,
+          "hf": 1.8477,
+          "drop_to_liq_pct": 45.88,
+          "max_liq_debt_usd": 4002.36,
+          "est_flash_profit_usd": 299.59
+        },
+        {
+          "borrower": "0x8f7f1972a49cf304a6ccb07ad4a46335912fe7c5",
+          "col_usd": 808.72,
+          "debt_usd": 350.01,
+          "liq_thr_pct": 87.0,
+          "hf": 2.0102,
+          "drop_to_liq_pct": 50.25,
+          "max_liq_debt_usd": 350.01,
+          "est_flash_profit_usd": 26.19
+        },
+        {
+          "borrower": "0x13b0bd5ca90391e306e57aaaf34e14b0dc2e378c",
+          "col_usd": 67804.08,
+          "debt_usd": 28960.34,
+          "liq_thr_pct": 87.0,
+          "hf": 2.0369,
+          "drop_to_liq_pct": 50.91,
+          "max_liq_debt_usd": 14480.17,
+          "est_flash_profit_usd": 1083.93
+        },
+        {
+          "borrower": "0x33ff46f4bbbaeb34c8985ad0f1e96206bc1fe84f",
+          "col_usd": 4373.17,
+          "debt_usd": 1845.83,
+          "liq_thr_pct": 87.0,
+          "hf": 2.0612,
+          "drop_to_liq_pct": 51.49,
+          "max_liq_debt_usd": 1845.83,
+          "est_flash_profit_usd": 138.16
+        },
+        {
+          "borrower": "0xc86950a77b4c26e999b75d4b02d879625ec4a1d8",
+          "col_usd": 32477.7,
+          "debt_usd": 13479.07,
+          "liq_thr_pct": 87.0,
+          "hf": 2.0963,
+          "drop_to_liq_pct": 52.3,
+          "max_liq_debt_usd": 6739.53,
+          "est_flash_profit_usd": 504.49
+        },
+        {
+          "borrower": "0xf137cb14b2798b1746b1221f94295e1f5e78637b",
+          "col_usd": 12053.27,
+          "debt_usd": 5002.14,
+          "liq_thr_pct": 87.0,
+          "hf": 2.0964,
+          "drop_to_liq_pct": 52.3,
+          "max_liq_debt_usd": 2501.07,
+          "est_flash_profit_usd": 187.21
+        },
+        {
+          "borrower": "0xd5b29ac5ad2ef38e73a8144af586b2b8513a17f6",
+          "col_usd": 48521.11,
+          "debt_usd": 20001.3,
+          "liq_thr_pct": 87.0,
+          "hf": 2.1105,
+          "drop_to_liq_pct": 52.62,
+          "max_liq_debt_usd": 10000.65,
+          "est_flash_profit_usd": 748.61
+        },
+        {
+          "borrower": "0x8e315b1e44726b654fc2205b33d0274326b40600",
+          "col_usd": 1144.64,
+          "debt_usd": 470.03,
+          "liq_thr_pct": 87.0,
+          "hf": 2.1187,
+          "drop_to_liq_pct": 52.8,
+          "max_liq_debt_usd": 470.03,
+          "est_flash_profit_usd": 35.17
+        },
+        {
+          "borrower": "0x48ebabe2341bda4efeb167eac2d9cedc5a7c7944",
+          "col_usd": 16558.8,
+          "debt_usd": 5246.15,
+          "liq_thr_pct": 87.0,
+          "hf": 2.746,
+          "drop_to_liq_pct": 63.58,
+          "max_liq_debt_usd": 2623.08,
+          "est_flash_profit_usd": 196.35
+        },
+        {
+          "borrower": "0xf201d681d5b1ca68c98b67d5845b4089468a88f3",
+          "col_usd": 22489.3,
+          "debt_usd": 5711.79,
+          "liq_thr_pct": 87.0,
+          "hf": 3.4255,
+          "drop_to_liq_pct": 70.81,
+          "max_liq_debt_usd": 2855.89,
+          "est_flash_profit_usd": 213.77
+        },
+        {
+          "borrower": "0x735aeec27776395a30b94690efa012631fc8b133",
+          "col_usd": 34458.71,
+          "debt_usd": 5001.52,
+          "liq_thr_pct": 87.0,
+          "hf": 5.994,
+          "drop_to_liq_pct": 83.32,
+          "max_liq_debt_usd": 2500.76,
+          "est_flash_profit_usd": 187.19
+        }
+      ]
+    }
+  }
+}

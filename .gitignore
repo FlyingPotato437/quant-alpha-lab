@@ -18,3 +18,5 @@ data/*
 !data/results_kalshi_lip_paper_sim.json
 !data/results_kalshi_lip_backtest.json
 !data/results_evm_mev_lvr_scan.json
+!data/results_mev_liq_live.json
+!data/results_hyperevm_lvr_live.json
