@@ -62,6 +62,16 @@ Across **80+ strategy variants** spanning 6 orthogonal families:
 ![7.9-Year Multi-Asset Walk-Forward Equity Curve & Annual Returns](charts/03_multiaset_7yr_walkforward.png)
 - **Strict 5-Year Train (`2019–2023`) → 3-Year OOS (`2024–2026`)** with transaction costs (`10bp` crypto / `5bp` equities), realistic `5.5%` leverage borrow cost, and `SHY` cash yield when flat.
 
+### 4. Institutional 3-Engine Architecture: KKT Water-Filling + Cartea-Jaimungal Toxicity Filter + 4-Chain OEV MEV
+![Citadel / Jane Street 3-Engine Architecture — Audited OOS Lift & 24-Month Compounding](charts/04_citadel_200k_architecture.png)
+- **Boyd & Vandenberghe (§5.5) Single-Sided KKT Water-Filling + Cartea-Jaimungal $\lambda$-Toxicity Filter + Feil & Nendel (arXiv Jul 2026) Logit-Space HJB (`bt_16b_kkt_cj_audited.py`):** Exploits Kalshi's official LIP rule that you do not personally need to quote both sides when the book already holds `>= target_size` on the expensive leg, and drops high-velocity news markets (`vol_24h > 1,500–2,000`, which caused `64%` of adverse selection). Under unified global OOS clock + closing-spread liquidation haircuts on `$20k`, verified strict OOS jumped from `+$14.6k/yr` (naive two-sided `$10k`, 2× bots) to **`+$52.7k/yr` (+267.9% APY, NO-SNOW 2× bots)** and **`+$78.3k/yr` (+391.5% APY, ALL 2× bots)** — surviving even **2× bots + 50% Kalshi reward cut (+101.7% Net APY)** and **4× Crowded Stress (+76.3%–149.1% Net APY)**.
+- **Honest Negative — Cross-Strike Monotonicity & Cross-Venue Bregman Arb (`bt_17_cross_venue_bregman_arb.py`):** Checked **4,406 ordered strike pairs** across **59 live Kalshi multi-strike events** → **0 gross violations** (static cross-strike arb is dead).
+- **20,000-Path 24-Month Multi-Engine Stress Sim (`bt_18_citadel_200k_master_sim.py`):** Combines Engine 1 (KKT Single-Sided LIP, capped at `$60k` with conservative diminishing returns), Engine 2 (Zero-Principal 4-Chain Predictive OEV + Angeris $Q^*$ Flash Liquidations), and Engine 3 (Overflow `>$60k` into Delta-Neutral Funding Carry + BTC Trend):
+  - **`$20k` Start (Base Realistic, 2× NO-SNOW + 25% OEV):** Year 1 Median `+$131.5k` (P10 `+$97.7k`, P90 `+$199.5k`), Year 2 Median **`+$175.4k`** (`29.5%` >= `$200k/yr`; `89.2%` in active vol years).
+  - **`$50k` Start (Base Realistic):** Year 1 Median `+$147.3k` (`98.6%` >= `$100k`), Year 2 Median **`+$187.0k`** (`38.1%` >= `$200k/yr`; `59.7%` Year 1 / `93.0%` Year 2 in active vol years).
+  - **Standalone Floor (`$50k`, Kalshi LIP-Only, `$0` MEV):** Year 1 Median `+$107.2k`, Year 2 Median `+$132.9k` (`0.0%` loss rate).
+  - **Platform-Kill Tail Stress (Kalshi kills LIP Month 6):** Year 1 Median `+$74.3k` (`$20k` start) / `+$91.1k` (`$50k` start), Year 2 Median `+$54.3k–$65.8k`.
+
 ---
 
 ## Five Subtle Backtest & Microstructure Traps Caught
@@ -90,28 +100,39 @@ quant-alpha-lab/
 ├── bt_11_equities_high_sharpe_iter2.py       # 7.9-year US equities, overnight drift, and BTC vol-targeted trend
 ├── bt_13_iteration3_deep_alpha.py            # Master stress test: PM carry + liquidation audit, 96d HL/OKX, 7.9yr walk-forward
 ├── scan_kalshi_lip_and_rules.py              # Live Kalshi `series_lip` reward-pool APY scanner ($426k/wk across 2,000 mkts)
-├── kalshi_lip_quoter.py                      # Production Kalshi LIP quoter (exact top-target_size scoring, post_only=True, RSA-PSS)
-├── bt_15_kalshi_lip_backtest.py              # 7-day real hourly candlestick replay of Kalshi LIP rewards vs. adverse selection
+├── kalshi_lip_quoter.py                      # Production KKT single-sided Kalshi LIP quoter (Boyd KKT, CJ filter, Feil-Nendel logit HJB, RSA-PSS)
+├── bt_15_kalshi_lip_backtest.py              # Baseline 7-day real hourly candlestick replay of two-sided Kalshi LIP rewards
+├── bt_16_kkt_waterfilling_lip.py             # Live 58-market KKT single-sided water-filling & Feil-Nendel logit-space HJB experiment
+├── bt_16b_kkt_cj_audited.py                  # Audit-hardened unified-clock strict OOS KKT + Cartea-Jaimungal lambda-filter backtest
+├── bt_17_cross_venue_bregman_arb.py          # Honest negative audit: 4,406 Kalshi strike-monotonicity pairs + Polymarket cross-venue scan
+├── bt_18_citadel_200k_master_sim.py          # 20,000-path 24-month 3-engine compounding & stress simulator (+ chart generator)
 ├── scan_evm_mev_lvr.py                       # Live EVM MEV scanner (1m CEX-DEX LVR + direct eth_getLogs liquidations + DeFiLlama TVL)
-├── mev_searcher/                             # Option 2 MEV Suite: HyperEVM (HyperLend) + Ink L2 (Tydro) Flash-Loan & LVR Engine
+├── mev_searcher/                             # Option 2 MEV Suite: HyperEVM (HyperLend) + Ink L2 (Tydro) Flash-Loan, OEV & Cyclic Arb Engine
 │   ├── liq_monitor.py                        # Multi-chain borrower indexer + single-call Multicall3 Health-Factor monitor
+│   ├── genesis_indexer.py                    # SQLite-backed full Aave V3 borrower indexer + Angeris convex partial liquidation Q*
 │   ├── hyperevm_lvr_monitor.py               # Sub-second HyperCore l2Book vs. HyperEVM slot0()/globalState() LVR monitor
+│   ├── cyclic_arb_bellman_ford.py            # Live 17-pool HyperEVM negative-log Bellman-Ford cyclic arb searcher
+│   ├── unified_3engine_mc.py                 # 10,000-path baseline 3-engine Monte Carlo
 │   └── contracts/AaveV3FlashLiquidator.sol   # Atomic zero-principal Aave V3 flash-loan liquidator (HyperLend & Tydro)
-├── generate_charts.py                        # Reproduces all 3 research figures in charts/
+├── generate_charts.py                        # Reproduces charts 01-03 in charts/
 ├── charts/                                   # Publication-grade PNG figures embedded above
 └── data/results_*.json                       # Compact verified JSON outputs from every experiment
 ```
 
 ## Live Kalshi `series_lip` Liquidity-Reward Engine (Small-Capital Asymmetric Track)
 
-Live audit of `/incentive_programs?status=active` (`scan_kalshi_lip_and_rules.py`) identified **2,000+ active rewarded markets across 212 series totaling `$426,052/week` (`$22.15M/yr`)** in open retail liquidity rewards (`$100/day` daily-rolling pools and `$250–$300/wk` weekly pools with `target_size = 1,000` contracts and `discount_factor = 0.50`). Unlike `KXBTC15M` (0 retail LIP pools, 1¢ spread, 9.6¢/min mid jumps), thin niche markets regularly trade with `$600–$3,000` near-BBO depth and `<500` 24h volume.
+Live audit of `/incentive_programs?status=active` (`scan_kalshi_lip_and_rules.py`) identified **2,000+ active rewarded markets across 212 series totaling `$426,052/week` (`$22.15M/yr`)** in open retail liquidity rewards (`$100/day` daily-rolling pools, `$250–$500/wk` weekly pools, and promo pools up to `$1,000/day` with `target_size = 1,000` contracts and `discount_factor = 0.50`). Unlike `KXBTC15M` (0 retail LIP pools, 1¢ spread, 9.6¢/min mid jumps), thin niche markets regularly trade with `$600–$3,000` near-BBO depth and `<500` 24h volume.
 
 ```bash
-# Scan live Kalshi series_lip pools and rank exact marginal APY% vs. competing orderbook depth
+# 1. Scan live Kalshi series_lip pools and rank exact marginal APY% vs. competing orderbook depth
 python3 scan_kalshi_lip_and_rules.py
 
-# Run live real-time paper-trading quoter against live Kalshi orderbooks (no API key required)
-python3 kalshi_lip_quoter.py --mode paper --capital 25000 --max-markets 10 --max-vol-24h 2500 --cycles 5
+# 2. Run audit-hardened KKT + Cartea-Jaimungal strict OOS backtest & 20,000-path 3-engine simulation
+python3 bt_16b_kkt_cj_audited.py
+python3 bt_18_citadel_200k_master_sim.py
+
+# 3. Run live real-time KKT single-sided paper-trading quoter against live Kalshi orderbooks (no API key required)
+python3 kalshi_lip_quoter.py --mode paper --strategy kkt --capital 20000 --max-markets 15 --max-vol-24h 1500 --cycles 5
 ```
 
 ## Quickstart

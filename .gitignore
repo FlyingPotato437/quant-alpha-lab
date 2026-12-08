@@ -23,3 +23,6 @@ data/*
 !data/results_mev_oev_indexer.json
 !data/results_hyperevm_cyclic_arb.json
 !data/results_unified_3engine_mc.json
+!data/results_kkt_cj_audited_oos.json
+!data/results_cross_venue_bregman.json
+!data/results_citadel_200k_sim.json

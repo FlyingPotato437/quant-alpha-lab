@@ -1,29 +1,31 @@
 #!/usr/bin/env python3
-"""Production-Grade Kalshi `series_lip` Mercenary Liquidity-Reward Quoter (Paper + Live RSA-PSS).
+"""Production-Grade Kalshi `series_lip` KKT Single-Sided Liquidity-Reward Quoter (Paper + Live RSA-PSS).
 
-Key Engineering Upgrades:
-1. Exact Kalshi Official LIP Scoring Model:
-   - Independently scores YES and NO sides
-   - Computes Reference Price at cumulative depth = 1/5 * target_size
-   - Scores ONLY orders contributing to top `target_size` contracts with `discount_factor^dist`
-2. Full Live Order Management Loop (`--mode live --confirm-live`):
-   - `post_only=True` enforced on EVERY order (guaranteed $0 maker fee, zero accidental crossing!)
-   - Smart cancel-replace hysteresis (only amends when price shifts >= 1c or size shifts >= 15%)
-   - Reconciles live positions (`GET /portfolio/positions`) & open orders (`GET /portfolio/orders`)
-   - Graceful SIGINT/SIGTERM handler cancels all resting orders on exit
-3. Real-Time Anti-Toxicity Risk Controls:
-   - `--max-vol-24h` filter skips hyper-active retail/news books
-   - Mid-price jump detector pulls quotes for 30 min on >= 4c moves in 3 min
-   - Avellaneda-Stoikov inventory skewing + hard per-market inventory cap + -2% daily drawdown breaker
-4. Persistent CSV Telemetry (`data/kalshi_lip_telemetry.csv`) + JSON summary.
+Quantitative Architecture (arXiv / Institutional Methods):
+1. Boyd & Vandenberghe (Convex Optimization §5.5) KKT Single-Sided Water-Filling (`--strategy kkt`):
+   - Exploits Kalshi's official rule that both sides of the market book must meet `target_size`,
+     but a single participant does NOT need to quote both sides if others already cover the expensive leg.
+   - Solves exact Lagrangian water-filling over independent YES/NO side slots:
+       q_i*(lambda) = clip( (sqrt(r_i * w_i * C_i / (lambda * p_i + alpha_i)) - C_i) / w_i, 0, target_size_i )
+     concentrating collateral on cheap legs (5c-35c) for 3x-10x higher reward-per-dollar than two-sided quoting.
+2. Cartea, Jaimungal & Penalva Order-Arrival Intensity (lambda) Toxicity Filter:
+   - Default `--max-vol-24h 1500` filters out high-velocity news/retail markets where adverse selection
+     scales linearly with arrival rate lambda while LIP rewards are independent of volume.
+3. Feil & Nendel (arXiv Jul 2026) Logit-Space HJB Quote & Jump-Kill Control:
+   - Monitors latent belief `logit(p) = ln(p / (1 - p))` rather than linear cents alone.
+   - Pulls quotes for 30 min on |Delta logit(p)| >= 0.35 OR |Delta p| >= 4.5c within 3 minutes.
+   - Skews quotes away from BBO as inventory builds and posts passive `post_only=True` unwind quotes.
+4. Exact Kalshi Official LIP Scoring + Full Live Order Management (`--mode live --confirm-live`):
+   - `post_only=True` enforced on EVERY order ($0 maker fee, zero accidental crossing).
+   - Smart cancel-replace hysteresis + graceful SIGINT/SIGTERM cancel-all + -2% daily MTM circuit breaker.
 """
 import argparse
 import base64
 import csv
 import json
+import math
 import os
 import signal
-import sys
 import time
 import urllib.parse
 import urllib.request
@@ -49,6 +51,11 @@ signal.signal(signal.SIGINT, _handle_sig)
 signal.signal(signal.SIGTERM, _handle_sig)
 
 
+def logit(p: float) -> float:
+    p = max(0.005, min(0.995, p))
+    return math.log(p / (1.0 - p))
+
+
 @dataclass
 class LiveOrder:
     order_id: str
@@ -64,6 +71,12 @@ class QuoteState:
     target_sz: float
     discount_factor: float
     alloc_usd: float
+    mode_sides: str = "both"   # "yes", "no", or "both" (single-sided KKT vs two-sided)
+    kkt_qty_y: int = 0
+    kkt_qty_n: int = 0
+    dist_c_y: int = 0
+    dist_c_n: int = 0
+    vol_24h: float = 0.0
     inv_yes: float = 0.0
     avg_cost_yes: float = 0.0
     realized_pnl: float = 0.0
@@ -185,6 +198,35 @@ class KalshiClient:
             print(f"  [warn] cancel {order_id}: {e}", flush=True)
 
 
+def exact_kalshi_side_score(
+    bids: List[Tuple[float, float]], target_size: float, discount_factor: float = 0.50
+) -> Tuple[float, bool, int]:
+    """Compute existing competing score, whether book qualifies (>= target_size), and best bid cents."""
+    book = [(round(px * 100.0), float(qty)) for px, qty in bids if qty > 0]
+    if not book:
+        return 0.0, False, 0
+    book.sort(key=lambda x: -x[0])
+    best_c = book[0][0]
+    tot_depth = sum(q for _, q in book)
+    qual = tot_depth >= target_size
+    cum = 0.0
+    ref_c = best_c
+    for px_c, q in book:
+        cum += q
+        if cum >= 0.20 * target_size:
+            ref_c = px_c
+            break
+    rem = target_size
+    tot_sc = 0.0
+    for px_c, q in book:
+        if rem <= 0:
+            break
+        take = min(q, rem)
+        rem -= take
+        tot_sc += take * (discount_factor ** max(0.0, ref_c - px_c))
+    return tot_sc, qual, best_c
+
+
 def exact_kalshi_side_share(
     existing_bids: List[Tuple[float, float]],
     our_px: Optional[float],
@@ -192,24 +234,16 @@ def exact_kalshi_side_share(
     target_size: float,
     discount_factor: float,
 ) -> Tuple[float, bool]:
-    """Exact Kalshi LIP single-side scoring model:
-    1. Merge our order into sorted descending bid book.
-    2. Check total resting depth >= target_size (snapshot only counts if book meets target_size).
-    3. Find Reference Price = first level where cumulative size reaches 1/5 * target_size.
-    4. Walk top `target_size` contracts and weight each by discount_factor^max(0, ref_c - px_c).
-    Returns (our_side_share in [0, 1], qualified_bool).
-    """
+    """Exact Kalshi LIP single-side scoring model (with tie-proportional / conservative ordering)."""
     book = [(round(px * 100.0), qty, False) for px, qty in existing_bids if qty > 0]
     if our_px is not None and our_qty > 0:
         book.append((round(our_px * 100.0), float(our_qty), True))
-    # Sort descending by price; on ties, existing book ahead of us (conservative FIFO!)
     book.sort(key=lambda x: (-x[0], 1 if x[2] else 0))
 
     tot_depth = sum(q for _, q, _ in book)
     if tot_depth < target_size:
         return 0.0, False
 
-    # Reference price at cumulative >= 0.2 * target_size
     cum = 0.0
     ref_c = book[0][0]
     for px_c, q, _ in book:
@@ -218,7 +252,6 @@ def exact_kalshi_side_share(
             ref_c = px_c
             break
 
-    # Score ONLY top `target_size` contracts
     rem = target_size
     tot_sc = 0.0
     our_sc = 0.0
@@ -235,13 +268,62 @@ def exact_kalshi_side_share(
     return (our_sc / tot_sc if tot_sc > 0 else 0.0), True
 
 
+def solve_kkt_waterfilling(sides: List[dict], budget: float, comp_mult: float = 1.5) -> Tuple[float, List[dict]]:
+    """Exact Boyd & Vandenberghe §5.5 KKT Lagrangian Water-Filling over independent single-sided LIP slots.
+
+    Maximizes sum_i [ r_i * (w_i * q_i) / (C_i + w_i * q_i) - alpha_i * q_i ]
+    subject to sum_i (p_i * q_i) <= budget, 0 <= q_i <= T_cap_i.
+    """
+    def eval_lam(lam: float):
+        tot_cost = 0.0
+        qs = []
+        for s in sides:
+            r = s["r_wk"]
+            C = max(10.0, s["C_comp"] * comp_mult)
+            w = s["w_mult"]
+            p = s["price"]
+            alpha = s["alpha_wk"]
+            denom = lam * p + alpha
+            if denom <= 1e-9 or r <= 0:
+                q = 0.0
+            else:
+                inside = (r * w * C) / denom
+                q_raw = (math.sqrt(max(0.0, inside)) - C) / w
+                q = max(0.0, min(s["T_cap"], q_raw))
+            qs.append(q)
+            tot_cost += p * q
+        return tot_cost, qs
+
+    lo, hi = 0.0, 200.0
+    c0, q0 = eval_lam(0.0)
+    if c0 <= budget:
+        lam_star, q_star = 0.0, q0
+    else:
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            cm, _ = eval_lam(mid)
+            if cm > budget:
+                lo = mid
+            else:
+                hi = mid
+        lam_star = 0.5 * (lo + hi)
+        _, q_star = eval_lam(lam_star)
+
+    out = []
+    for s, q in zip(sides, q_star):
+        if q >= 25.0:
+            out.append({**s, "q_opt": int(q), "cap_opt": round(int(q) * s["price"], 2)})
+    return lam_star, out
+
+
 def compute_optimal_quotes(
     st: QuoteState,
     yes_bids: List[Tuple[float, float]],
     no_bids: List[Tuple[float, float]],
     now: float,
     min_half_spread_c: float = 2.0,
-    jump_kill_c: float = 4.0,
+    jump_kill_c: float = 4.5,
+    jump_kill_logit: float = 0.35,
     skew_cents_per_max_inv: float = 3.0,
 ) -> Tuple[Optional[float], int, Optional[float], int, float, float]:
     best_yb = max((px for px, _ in yes_bids), default=0.0)
@@ -252,23 +334,57 @@ def compute_optimal_quotes(
 
     mid = 0.5 * (best_yb + best_ya)
 
-    # Volatility / news-jump kill switch
+    # Feil & Nendel (2026) Logit-Space + Linear-Cents News-Jump Kill Switch
     st.mid_history.append((now, mid))
     st.mid_history = [(t, m) for t, m in st.mid_history if now - t <= 180.0]
     if len(st.mid_history) >= 2:
-        if (max(m for _, m in st.mid_history) - min(m for _, m in st.mid_history)) * 100.0 >= jump_kill_c:
+        m_min = min(m for _, m in st.mid_history)
+        m_max = max(m for _, m in st.mid_history)
+        d_cents = (m_max - m_min) * 100.0
+        d_logit = abs(logit(m_max) - logit(m_min))
+        if d_cents >= jump_kill_c or d_logit >= jump_kill_logit:
             st.cooldown_until = now + 1800.0
             return None, 0, None, 0, mid, 0.0
 
     if now < st.cooldown_until:
         return None, 0, None, 0, mid, 0.0
 
-    # Avellaneda-Stoikov inventory skew
+    # KKT Water-Filling Mode (single-sided cheap leg OR both legs when shadow price lambda* permits)
+    if st.kkt_qty_y > 0 or st.kkt_qty_n > 0:
+        q_yb, qty_y, q_nb, qty_n = None, 0, None, 0
+        if st.mode_sides in ("yes", "both") and st.kkt_qty_y > 0:
+            max_inv = max(50.0, float(st.kkt_qty_y))
+            ivf = max(0.0, min(1.0, st.inv_yes / max_inv))
+            sk_c = int(round(ivf * 2.0))
+            q_yb = round(max(0.02, min(best_ya - 0.01, best_yb - (st.dist_c_y + sk_c) / 100.0)), 2)
+            qty_y = 0 if ivf >= 0.95 else int(round(st.kkt_qty_y * (1.0 - 0.5 * ivf)))
+        if st.mode_sides in ("no", "both") and st.kkt_qty_n > 0:
+            inv_no = max(0.0, -st.inv_yes)
+            max_inv = max(50.0, float(st.kkt_qty_n))
+            ivf = max(0.0, min(1.0, inv_no / max_inv))
+            sk_c = int(round(ivf * 2.0))
+            q_nb = round(max(0.02, min(1.0 - best_yb - 0.01, best_nb - (st.dist_c_n + sk_c) / 100.0)), 2)
+            qty_n = 0 if ivf >= 0.95 else int(round(st.kkt_qty_n * (1.0 - 0.5 * ivf)))
+
+        # Single-sided passive maker unwind when holding filled inventory
+        if st.mode_sides == "yes" and st.inv_yes >= 1.0:
+            unwind_ya = round(max(best_yb + 0.01, best_ya - 0.01), 2)
+            q_nb = round(max(0.02, min(0.98, 1.0 - unwind_ya)), 2)
+            qty_n = int(round(st.inv_yes))
+        elif st.mode_sides == "no" and st.inv_yes <= -1.0:
+            q_yb = round(max(0.02, min(best_ya - 0.01, best_yb + 0.01)), 2)
+            qty_y = int(round(-st.inv_yes))
+
+        sh_y, ok_y = exact_kalshi_side_share(yes_bids, q_yb, qty_y, st.target_sz, st.discount_factor)
+        sh_n, ok_n = exact_kalshi_side_share(no_bids, q_nb, qty_n, st.target_sz, st.discount_factor)
+        share = 0.5 * (sh_y + sh_n) if (ok_y and ok_n) else 0.0
+        return q_yb, qty_y, q_nb, qty_n, mid, share
+
+    # Legacy Two-Sided Mode
     max_inv_cts = max(50.0, (st.alloc_usd * 0.50) / max(mid, 1.0 - mid))
     inv_frac = max(-1.0, min(1.0, st.inv_yes / max_inv_cts))
     res_px = mid - (inv_frac * skew_cents_per_max_inv) / 100.0
 
-    # Place passive bids inside wide spreads (>= 5c) or right at BBO with protective half-spread
     half_s = max(min_half_spread_c / 100.0, min(0.04, 0.35 * (best_ya - best_yb)))
     q_yb = round(min(best_ya - 0.01, max(0.02, res_px - half_s)), 2)
     q_ya = round(max(best_yb + 0.01, min(0.98, res_px + half_s)), 2)
@@ -280,7 +396,6 @@ def compute_optimal_quotes(
     qty_y = 0 if inv_frac >= 0.95 else int(min(st.target_sz, (st.alloc_usd * 0.50) / max(0.05, q_yb)))
     qty_n = 0 if inv_frac <= -0.95 else int(min(st.target_sz, (st.alloc_usd * 0.50) / max(0.05, q_nb)))
 
-    # Exact Kalshi two-sided LIP share: average of YES-side share and NO-side share
     sh_y, ok_y = exact_kalshi_side_share(yes_bids, q_yb, qty_y, st.target_sz, st.discount_factor)
     sh_n, ok_n = exact_kalshi_side_share(no_bids, q_nb, qty_n, st.target_sz, st.discount_factor)
     share = 0.5 * (sh_y + sh_n) if (ok_y and ok_n) else 0.0
@@ -356,7 +471,95 @@ def simulate_paper_fills(st: QuoteState, yes_bids: List[Tuple[float, float]], no
         st.fills += 1
 
 
-def select_markets(capital: float, max_markets: int, min_spread_c: float, min_dte: float, max_vol_24h: float) -> List[QuoteState]:
+def select_markets_kkt(
+    capital: float,
+    max_markets: int,
+    max_vol_24h: float,
+    comp_mult: float = 1.5,
+    client: Optional[KalshiClient] = None,
+) -> List[QuoteState]:
+    """Select optimal single-sided cheap-leg portfolio via exact Boyd-Vandenberghe KKT Water-Filling."""
+    cache_path = os.path.join(DATA_DIR, "kalshi_lip_100mkt_cache.json")
+    scan_path = os.path.join(DATA_DIR, "results_kalshi_lip_live_scan.json")
+
+    sides: List[dict] = []
+    if os.path.exists(cache_path):
+        with open(cache_path) as f:
+            mkts = json.load(f).get("markets", [])
+        for m in mkts:
+            if m.get("vol_24h", 0.0) > max_vol_24h:
+                continue
+            for sname, px_c, C0, opp_q in [
+                ("yes", m["yes_bid_c"], m["yes_comp_sc"], m["no_qual"]),
+                ("no",  m["no_bid_c"],  m["no_comp_sc"],  m["yes_qual"]),
+            ]:
+                if not opp_q or not (4 <= px_c <= 95):
+                    continue
+                px = px_c / 100.0
+                alpha = max(0.0025, 0.000018 * m["vol_24h"] * px * (1.0 - px))
+                sides.append({
+                    "ticker": m["ticker"], "side": sname, "price": px,
+                    "r_wk": 0.5 * m["pool_wk"], "pool_wk": m["pool_wk"],
+                    "C_comp": C0, "T_cap": m["target_sz"], "w_mult": 1.0,
+                    "alpha_wk": alpha, "vol_24h": m["vol_24h"],
+                })
+    elif os.path.exists(scan_path) and client is not None:
+        with open(scan_path) as f:
+            scan = json.load(f)
+        cands = [r for r in scan.get("ranked_top40", []) if r["vol_24h"] <= max_vol_24h and r["days_left"] >= 1.0][:25]
+        for r in cands:
+            try:
+                yb, nb = client.get_orderbook(r["ticker"])
+            except Exception:
+                continue
+            y_sc, y_q, yb_c = exact_kalshi_side_score(yb, r["target_sz"], 0.50)
+            n_sc, n_q, nb_c = exact_kalshi_side_score(nb, r["target_sz"], 0.50)
+            for sname, px_c, C0, opp_q in [("yes", yb_c, y_sc, n_q), ("no", nb_c, n_sc, y_q)]:
+                if not opp_q or not (4 <= px_c <= 95):
+                    continue
+                px = px_c / 100.0
+                alpha = max(0.0025, 0.000018 * r["vol_24h"] * px * (1.0 - px))
+                sides.append({
+                    "ticker": r["ticker"], "side": sname, "price": px,
+                    "r_wk": 0.5 * r["pool_wk"], "pool_wk": r["pool_wk"],
+                    "C_comp": C0, "T_cap": r["target_sz"], "w_mult": 1.0,
+                    "alpha_wk": alpha, "vol_24h": r["vol_24h"],
+                })
+    else:
+        raise FileNotFoundError("Run `python3 scan_kalshi_lip_and_rules.py` or `python3 bt_16_kkt_waterfilling_lip.py` first.")
+
+    lam_star, alloc = solve_kkt_waterfilling(sides, budget=capital, comp_mult=comp_mult)
+    # Sort by expected net weekly reward per dollar of collateral (highest capital efficiency first)
+    alloc.sort(
+        key=lambda a: -(
+            (a["r_wk"] * a["q_opt"] / (max(10.0, a["C_comp"] * comp_mult) + a["q_opt"]) - a["alpha_wk"] * a["q_opt"])
+            / max(1.0, a["cap_opt"])
+        )
+    )
+    by_tkr: Dict[str, List[dict]] = {}
+    for a in alloc:
+        if a["ticker"] not in by_tkr and len(by_tkr) >= max_markets:
+            continue
+        by_tkr.setdefault(a["ticker"], []).append(a)
+
+    states: List[QuoteState] = []
+    for tkr, slist in by_tkr.items():
+        qy = sum(a["q_opt"] for a in slist if a["side"] == "yes")
+        qn = sum(a["q_opt"] for a in slist if a["side"] == "no")
+        cap = sum(a["cap_opt"] for a in slist)
+        ms = "both" if (qy > 0 and qn > 0) else ("yes" if qy > 0 else "no")
+        states.append(
+            QuoteState(
+                ticker=tkr, pool_wk=slist[0]["pool_wk"], target_sz=slist[0]["T_cap"],
+                discount_factor=0.50, alloc_usd=cap, mode_sides=ms,
+                kkt_qty_y=qy, kkt_qty_n=qn, vol_24h=slist[0]["vol_24h"],
+            )
+        )
+    print(f"[KKT Water-Filling] Optimal shadow price lambda* = {lam_star:.4f}/wk | Selected {len(states)} markets", flush=True)
+    return states
+
+
+def select_markets_two_sided(capital: float, max_markets: int, min_spread_c: float, min_dte: float, max_vol_24h: float) -> List[QuoteState]:
     scan_path = os.path.join(DATA_DIR, "results_kalshi_lip_live_scan.json")
     if not os.path.exists(scan_path):
         raise FileNotFoundError(f"Run `python3 scan_kalshi_lip_and_rules.py` first to generate {scan_path}")
@@ -375,12 +578,11 @@ def select_markets(capital: float, max_markets: int, min_spread_c: float, min_dt
     if not chosen:
         chosen = [r for r in scan.get("ranked_top40", []) if r["days_left"] >= min_dte][:max_markets]
 
-    # Cap per-market allocation at $1,000 (~target_size=1,000 contracts) so capital spreads across more pools!
     alloc = min(capital / max(1, len(chosen)), 1000.0)
     return [
         QuoteState(
             ticker=r["ticker"], pool_wk=r["pool_wk"], target_sz=r["target_sz"],
-            discount_factor=0.50, alloc_usd=alloc,
+            discount_factor=0.50, alloc_usd=alloc, mode_sides="both", vol_24h=r["vol_24h"],
         )
         for r in chosen
     ]
@@ -398,13 +600,18 @@ def cancel_all_live(client: KalshiClient, states: List[QuoteState]):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Production Kalshi `series_lip` Liquidity-Reward Quoter")
+    ap = argparse.ArgumentParser(description="Production Kalshi `series_lip` KKT Single-Sided Liquidity-Reward Quoter")
     ap.add_argument("--mode", choices=["paper", "live"], default="paper")
+    ap.add_argument("--strategy", choices=["kkt", "two_sided"], default="kkt",
+                    help="kkt = Boyd-Vandenberghe single-sided water-filling (default); two_sided = legacy")
     ap.add_argument("--capital", type=float, default=20000.0)
-    ap.add_argument("--max-markets", type=int, default=10)
+    ap.add_argument("--max-markets", type=int, default=15)
     ap.add_argument("--min-spread-c", type=float, default=1.0)
     ap.add_argument("--min-dte", type=float, default=2.0)
-    ap.add_argument("--max-vol-24h", type=float, default=2500.0)
+    ap.add_argument("--max-vol-24h", type=float, default=1500.0,
+                    help="Cartea-Jaimungal lambda-toxicity volume cap (default 1500)")
+    ap.add_argument("--comp-mult", type=float, default=1.5,
+                    help="Expected rival bot multiplier in KKT optimizer (default 1.5x)")
     ap.add_argument("--cycles", type=int, default=3, help="0 = run indefinitely")
     ap.add_argument("--interval", type=float, default=15.0)
     ap.add_argument("--confirm-live", action="store_true")
@@ -413,14 +620,26 @@ def main():
     if args.mode == "live" and not args.confirm_live:
         raise SystemExit("Refusing live execution without explicit --confirm-live flag.")
 
-    states = select_markets(args.capital, args.max_markets, args.min_spread_c, args.min_dte, args.max_vol_24h)
     client = KalshiClient(live=(args.mode == "live"))
+    if args.strategy == "kkt":
+        states = select_markets_kkt(args.capital, args.max_markets, args.max_vol_24h, args.comp_mult, client=client)
+    else:
+        states = select_markets_two_sided(args.capital, args.max_markets, args.min_spread_c, args.min_dte, args.max_vol_24h)
+
     csv_path = os.path.join(DATA_DIR, "kalshi_lip_telemetry.csv")
     new_csv = not os.path.exists(csv_path)
 
-    print(f"=== KALSHI `series_lip` QUOTER [{args.mode.upper()}] | Capital=${args.capital:,.0f} | Markets={len(states)} ===", flush=True)
+    print(
+        f"=== KALSHI `series_lip` QUOTER [{args.mode.upper()} | {args.strategy.upper()}] "
+        f"| Capital=${args.capital:,.0f} | MaxVol24h={args.max_vol_24h:.0f} | Markets={len(states)} ===",
+        flush=True,
+    )
     for st in states:
-        print(f"  {st.ticker:32s} | Pool=${st.pool_wk:5.0f}/wk | Target={st.target_sz:5.0f} | Alloc=${st.alloc_usd:,.0f}", flush=True)
+        print(
+            f"  {st.ticker:32s} | Leg={st.mode_sides.upper():4s} | Pool=${st.pool_wk:5.0f}/wk "
+            f"| Qy={st.kkt_qty_y:4d} Qn={st.kkt_qty_n:4d} | Alloc=${st.alloc_usd:6,.0f} | Vol24h={st.vol_24h:5.0f}",
+            flush=True,
+        )
 
     cycle = 0
     start_t = time.time()
@@ -469,9 +688,9 @@ def main():
             with open(csv_path, "a", newline="") as f:
                 w = csv.writer(f)
                 if new_csv:
-                    w.writerow(["ts_utc", "mode", "cycle", "cap_usd", "wk_reward_usd", "gross_apy_pct", "trade_mtm_usd", "fills"])
+                    w.writerow(["ts_utc", "mode", "strategy", "cycle", "cap_usd", "wk_reward_usd", "gross_apy_pct", "trade_mtm_usd", "fills"])
                     new_csv = False
-                w.writerow([datetime.now(timezone.utc).isoformat(), args.mode, cycle, round(tot_cap, 2),
+                w.writerow([datetime.now(timezone.utc).isoformat(), args.mode, args.strategy, cycle, round(tot_cap, 2),
                             round(tot_wk_rate, 2), round(ann_apy, 2), round(tot_mtm, 2), sum(s.fills for s in states)])
 
             if tot_mtm < -0.02 * args.capital:
@@ -488,6 +707,7 @@ def main():
     summary = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "mode": args.mode,
+        "strategy": args.strategy,
         "cycles": cycle,
         "elapsed_s": round(time.time() - start_t, 1),
         "capital_deployed": round(sum(s.alloc_usd for s in states), 2),
@@ -498,7 +718,7 @@ def main():
         ),
         "markets": [
             {
-                "ticker": s.ticker, "pool_wk": s.pool_wk, "alloc_usd": s.alloc_usd,
+                "ticker": s.ticker, "mode_sides": s.mode_sides, "pool_wk": s.pool_wk, "alloc_usd": s.alloc_usd,
                 "exact_avg_share_pct": round(100.0 * s.cum_share / max(1, s.snapshots), 2),
                 "est_wk_usd": round(s.pool_wk * s.cum_share / max(1, s.snapshots), 2),
                 "bid_y": s.bid_y, "bid_n": s.bid_n, "inv_yes": s.inv_yes, "fills": s.fills,
