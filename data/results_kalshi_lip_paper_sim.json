@@ -1,0 +1,121 @@
+{
+  "timestamp_utc": "2026-12-08T12:26:00.966798+00:00",
+  "mode": "paper",
+  "cycles": 2,
+  "elapsed_s": 20.2,
+  "capital_deployed": 20000.0,
+  "live_weekly_reward_rate_usd": 2196.15,
+  "annualized_gross_apy_pct": 571.0,
+  "markets": [
+    {
+      "ticker": "KXTRUTHSOCIAL-26DEC12-B89",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 44.43,
+      "est_wk_usd": 311.01,
+      "bid_y": 0.17,
+      "bid_n": 0.79,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXACTBLUETOP-26DEC11-GHIN",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 35.44,
+      "est_wk_usd": 248.06,
+      "bid_y": 0.81,
+      "bid_n": 0.15,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXTRUMPACT-26DEC06-T2",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 36.52,
+      "est_wk_usd": 255.65,
+      "bid_y": 0.78,
+      "bid_n": 0.18,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXTRUMPNOMNUM-26DEC06-T1",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 41.82,
+      "est_wk_usd": 292.75,
+      "bid_y": 0.68,
+      "bid_n": 0.28,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXTRUTHSOCIAL-26DEC12-B109",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 31.45,
+      "est_wk_usd": 220.12,
+      "bid_y": 0.24,
+      "bid_n": 0.72,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXACTBLUETOP-26DEC11-PMOO",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 17.84,
+      "est_wk_usd": 124.91,
+      "bid_y": 0.09,
+      "bid_n": 0.87,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXTRUMPPHOTO-26DEC13-5",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 32.27,
+      "est_wk_usd": 225.89,
+      "bid_y": 0.3,
+      "bid_n": 0.66,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXTRUMPACT-26DEC06-T5",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 23.84,
+      "est_wk_usd": 166.87,
+      "bid_y": 0.25,
+      "bid_n": 0.71,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXTRUMPACT-26DEC06-T3",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 33.75,
+      "est_wk_usd": 236.27,
+      "bid_y": 0.55,
+      "bid_n": 0.41,
+      "inv_yes": 0.0,
+      "fills": 0
+    },
+    {
+      "ticker": "KXEOWEEK-26DEC12-1",
+      "pool_wk": 700.0,
+      "alloc_usd": 2000.0,
+      "avg_share_pct": 16.37,
+      "est_wk_usd": 114.62,
+      "bid_y": 0.54,
+      "bid_n": 0.42,
+      "inv_yes": 0.0,
+      "fills": 0
+    }
+  ]
+}

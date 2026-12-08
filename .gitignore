@@ -14,3 +14,5 @@ data/*
 !data/results_kxbtc15m_leading_maker_audit.json
 !data/results_weather_anchored.json
 !data/results_weather_zero_lookahead.json
+!data/results_kalshi_lip_live_scan.json
+!data/results_kalshi_lip_paper_sim.json

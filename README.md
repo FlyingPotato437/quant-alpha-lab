@@ -89,9 +89,23 @@ quant-alpha-lab/
 ├── bt_09_cross_exchange_funding_arb.py       # 200d Hyperliquid stat-arb (PCA, Carry+Rev, Squeeze) & HL-vs-OKX funding arb
 ├── bt_11_equities_high_sharpe_iter2.py       # 7.9-year US equities, overnight drift, and BTC vol-targeted trend
 ├── bt_13_iteration3_deep_alpha.py            # Master stress test: PM carry + liquidation audit, 96d HL/OKX, 7.9yr walk-forward
+├── scan_kalshi_lip_and_rules.py              # Live Kalshi `series_lip` reward-pool APY scanner ($426k/wk across 2,000 mkts)
+├── kalshi_lip_quoter.py                      # Inventory-skewed Kalshi LIP paper/live quoter with jump & drawdown kill-switches
 ├── generate_charts.py                        # Reproduces all 3 research figures in charts/
 ├── charts/                                   # Publication-grade PNG figures embedded above
 └── data/results_*.json                       # Compact verified JSON outputs from every experiment
+```
+
+## Live Kalshi `series_lip` Liquidity-Reward Engine (Small-Capital Asymmetric Track)
+
+Live audit of `/incentive_programs?status=active` (`scan_kalshi_lip_and_rules.py`) identified **2,000+ active rewarded markets across 212 series totaling `$426,052/week` (`$22.15M/yr`)** in open retail liquidity rewards (`$100/day` daily-rolling pools and `$250–$300/wk` weekly pools with `target_size = 1,000` contracts and `discount_factor = 0.50`). Unlike `KXBTC15M` (0 retail LIP pools, 1¢ spread, 9.6¢/min mid jumps), thin niche markets regularly trade with `$600–$3,000` near-BBO depth and `<500` 24h volume.
+
+```bash
+# Scan live Kalshi series_lip pools and rank exact marginal APY% vs. competing orderbook depth
+python3 scan_kalshi_lip_and_rules.py
+
+# Run live real-time paper-trading quoter against live Kalshi orderbooks (no API key required)
+python3 kalshi_lip_quoter.py --mode paper --capital 25000 --max-markets 10 --max-vol-24h 2500 --cycles 5
 ```
 
 ## Quickstart
