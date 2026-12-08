@@ -20,3 +20,6 @@ data/*
 !data/results_evm_mev_lvr_scan.json
 !data/results_mev_liq_live.json
 !data/results_hyperevm_lvr_live.json
+!data/results_mev_oev_indexer.json
+!data/results_hyperevm_cyclic_arb.json
+!data/results_unified_3engine_mc.json

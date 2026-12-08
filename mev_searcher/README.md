@@ -23,9 +23,12 @@ Live, zero-dependency on-chain MEV monitoring and atomic flash-loan liquidation 
 
 | File | Role |
 |---|---|
-| `liq_monitor.py` | Indexes live active borrowers from `Borrow` logs on HyperLend & Tydro, reads exact on-chain liquidation bonuses, and batch-checks all Health Factors in **one `Multicall3.aggregate3` call** (`~80ms`). |
-| `hyperevm_lvr_monitor.py` | Polls exact on-chain `sqrtPriceX96` across HyperEVM WHYPE/USDC CL pools every block vs. live HyperCore `l2Book` bid/ask to measure real executable CEX-DEX LVR and atomic cross-DEX arb spreads. |
-| `contracts/AaveV3FlashLiquidator.sol` | Atomic Solidity `0.8.24` flash-loan liquidator (`flashLoanSimple` → `liquidationCall` → V3 swap → profit guard). Works identically on **HyperLend** and **Tydro** with **`$0` principal at risk** (reverts atomically if unprofitable or front-run). |
+| `liq_monitor.py` | Indexes live active borrowers from `Borrow` logs on HyperLend & Tydro, reads exact on-chain liquidation bonuses, and batch-checks all Health Factors in **one `Multicall3.aggregate3` call** (`~80–250ms`). |
+| `genesis_indexer.py` | Persistent SQLite deep borrower indexer + live on-chain `TydroOracle` vs. CEX OEV lag predictor + **Angeris convex optimal partial-liquidation size $Q^*$** (prevents AMM slippage reverts on whales). |
+| `hyperevm_lvr_monitor.py` | Polls exact on-chain `sqrtPriceX96` across HyperEVM WHYPE/USDC CL pools every block vs. live HyperCore `l2Book` bid/ask to measure real executable CEX-DEX LVR spreads. |
+| `cyclic_arb_bellman_ford.py` | Builds a live multi-token HyperEVM DEX negative-log graph (`ProjectX`, `Nest`, `HyperSwap`, `KittenSwap`) and enumerates all 2/3/4-hop atomic arbitrage cycles with harmonic-depth optimal sizing. |
+| `unified_3engine_mc.py` | 10,000-path Jump-Diffusion Monte Carlo proving how stacking Kalshi `series_lip` + multi-chain OEV flash liquidations + cyclic arb eliminates RPC-bleed downside while preserving 500%–1,000%+ tail upside. |
+| `contracts/AaveV3FlashLiquidator.sol` | Atomic Solidity `0.8.24` flash-loan liquidator (`flashLoanSimple` → `liquidationCall` → V3 swap → profit guard). Works identically on **HyperLend** and **Tydro** with **`$0` principal at risk**. |
 
 ---
 

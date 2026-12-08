@@ -1,0 +1,108 @@
+{
+  "timestamp_utc": "2026-12-08T13:25:04.746241+00:00",
+  "n_pools": 17,
+  "n_tokens": 7,
+  "tokens": [
+    "KNTQ",
+    "NEST",
+    "WHYPE",
+    "UBTC",
+    "USDC",
+    "UETH",
+    "kHYPE"
+  ],
+  "positive_blocks": 3,
+  "total_blocks": 3,
+  "top_cycles_latest": [
+    {
+      "hops": 2,
+      "route": "USDC -> UETH -> USDC",
+      "dexes": "ramses / prjx",
+      "net_gain_bps": 3.01,
+      "bottleneck_L_usd": 8118.0,
+      "optimal_size_usd": 1.22,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "WHYPE -> kHYPE -> WHYPE",
+      "dexes": "nest / prjx",
+      "net_gain_bps": -2.67,
+      "bottleneck_L_usd": 144167.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "USDC -> UETH -> USDC",
+      "dexes": "nest / prjx",
+      "net_gain_bps": -10.33,
+      "bottleneck_L_usd": 9147.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "UBTC -> USDC -> UBTC",
+      "dexes": "nest / ramses",
+      "net_gain_bps": -25.37,
+      "bottleneck_L_usd": 10597.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "UBTC -> USDC -> UBTC",
+      "dexes": "prjx / ramses",
+      "net_gain_bps": -26.57,
+      "bottleneck_L_usd": 13238.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "USDC -> UETH -> USDC",
+      "dexes": "nest / ramses",
+      "net_gain_bps": -31.31,
+      "bottleneck_L_usd": 10083.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "UBTC -> USDC -> UBTC",
+      "dexes": "prjx / nest",
+      "net_gain_bps": -31.79,
+      "bottleneck_L_usd": 27344.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "WHYPE -> USDC -> WHYPE",
+      "dexes": "prjx / nest",
+      "net_gain_bps": -39.14,
+      "bottleneck_L_usd": 888790.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "WHYPE -> USDC -> WHYPE",
+      "dexes": "prjx / prjx",
+      "net_gain_bps": -45.93,
+      "bottleneck_L_usd": 942154.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    },
+    {
+      "hops": 2,
+      "route": "WHYPE -> USDC -> WHYPE",
+      "dexes": "prjx / nest",
+      "net_gain_bps": -53.13,
+      "bottleneck_L_usd": 631988.0,
+      "optimal_size_usd": 0.0,
+      "est_atomic_profit_usd": 0.0
+    }
+  ]
+}
