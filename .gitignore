@@ -16,3 +16,5 @@ data/*
 !data/results_weather_zero_lookahead.json
 !data/results_kalshi_lip_live_scan.json
 !data/results_kalshi_lip_paper_sim.json
+!data/results_kalshi_lip_backtest.json
+!data/results_evm_mev_lvr_scan.json

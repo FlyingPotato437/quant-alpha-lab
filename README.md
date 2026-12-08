@@ -90,7 +90,9 @@ quant-alpha-lab/
 ├── bt_11_equities_high_sharpe_iter2.py       # 7.9-year US equities, overnight drift, and BTC vol-targeted trend
 ├── bt_13_iteration3_deep_alpha.py            # Master stress test: PM carry + liquidation audit, 96d HL/OKX, 7.9yr walk-forward
 ├── scan_kalshi_lip_and_rules.py              # Live Kalshi `series_lip` reward-pool APY scanner ($426k/wk across 2,000 mkts)
-├── kalshi_lip_quoter.py                      # Inventory-skewed Kalshi LIP paper/live quoter with jump & drawdown kill-switches
+├── kalshi_lip_quoter.py                      # Production Kalshi LIP quoter (exact top-target_size scoring, post_only=True, RSA-PSS)
+├── bt_15_kalshi_lip_backtest.py              # 7-day real hourly candlestick replay of Kalshi LIP rewards vs. adverse selection
+├── scan_evm_mev_lvr.py                       # Live EVM MEV scanner (1m CEX-DEX LVR + direct eth_getLogs liquidations + DeFiLlama TVL)
 ├── generate_charts.py                        # Reproduces all 3 research figures in charts/
 ├── charts/                                   # Publication-grade PNG figures embedded above
 └── data/results_*.json                       # Compact verified JSON outputs from every experiment

@@ -1,0 +1,171 @@
+{
+  "timestamp_utc": "2026-12-08T12:39:20.098252+00:00",
+  "pools": [
+    {
+      "net": "base",
+      "tier": "Mature L2",
+      "pool": "WETH / USDC 0.01%",
+      "coin": "ETH",
+      "fee_bps": 1.0,
+      "liq_usd": 2498390.0,
+      "vol24_usd": 14571886.0,
+      "bars_eval": 940,
+      "p50_lag_bps": 5.2,
+      "p90_lag_bps": 17.0,
+      "arbs_per_day": 474.9,
+      "theo_lvr_wk": 2337.0,
+      "gross_wk_20k": 1673.9,
+      "gross_wk_50k": 1673.9,
+      "capture_rate": 0.05,
+      "solo_net_wk_20k": 83.7,
+      "solo_net_wk_50k": 83.7
+    },
+    {
+      "net": "base",
+      "tier": "Mature L2",
+      "pool": "WETH / USDC 0.01%",
+      "coin": "ETH",
+      "fee_bps": 1.0,
+      "liq_usd": 236373.0,
+      "vol24_usd": 1933478.0,
+      "bars_eval": 940,
+      "p50_lag_bps": 5.3,
+      "p90_lag_bps": 17.1,
+      "arbs_per_day": 127.1,
+      "theo_lvr_wk": 221.0,
+      "gross_wk_20k": 100.8,
+      "gross_wk_50k": 100.8,
+      "capture_rate": 0.05,
+      "solo_net_wk_20k": 5.0,
+      "solo_net_wk_50k": 5.0
+    },
+    {
+      "net": "base",
+      "tier": "Mature L2",
+      "pool": "cbBTC / USDC 0.01%",
+      "coin": "BTC",
+      "fee_bps": 1.0,
+      "liq_usd": 708870.0,
+      "vol24_usd": 3714527.0,
+      "bars_eval": 940,
+      "p50_lag_bps": 7.2,
+      "p90_lag_bps": 23.8,
+      "arbs_per_day": 418.2,
+      "theo_lvr_wk": 770.0,
+      "gross_wk_20k": 1795.5,
+      "gross_wk_50k": 1795.5,
+      "capture_rate": 0.05,
+      "solo_net_wk_20k": 89.8,
+      "solo_net_wk_50k": 89.8
+    },
+    {
+      "net": "arbitrum",
+      "tier": "Mature L2",
+      "pool": "WETH / USDT 0.05%",
+      "coin": "ETH",
+      "fee_bps": 5.0,
+      "liq_usd": 3446878.0,
+      "vol24_usd": 1276900.0,
+      "bars_eval": 940,
+      "p50_lag_bps": 6.8,
+      "p90_lag_bps": 18.0,
+      "arbs_per_day": 366.1,
+      "theo_lvr_wk": 3903.0,
+      "gross_wk_20k": 1211.6,
+      "gross_wk_50k": 1211.6,
+      "capture_rate": 0.05,
+      "solo_net_wk_20k": 60.6,
+      "solo_net_wk_50k": 60.6
+    }
+  ],
+  "summary": [
+    {
+      "label": "BASE (Mature L2, 3 pools)",
+      "net": "base",
+      "tier": "Mature L2",
+      "cap_usd": 20000.0,
+      "gross_wk_usd": 3570.2,
+      "capture_rate": 0.05,
+      "infra_wk_usd": 92.0,
+      "net_wk_usd": 86.5,
+      "net_yr_usd": 4499.0,
+      "net_apy_pct": 22.5
+    },
+    {
+      "label": "BASE (Mature L2, 3 pools)",
+      "net": "base",
+      "tier": "Mature L2",
+      "cap_usd": 50000.0,
+      "gross_wk_usd": 3570.2,
+      "capture_rate": 0.05,
+      "infra_wk_usd": 92.0,
+      "net_wk_usd": 86.5,
+      "net_yr_usd": 4499.0,
+      "net_apy_pct": 9.0
+    },
+    {
+      "label": "ARBITRUM (Mature L2, 1 pools)",
+      "net": "arbitrum",
+      "tier": "Mature L2",
+      "cap_usd": 20000.0,
+      "gross_wk_usd": 1211.6,
+      "capture_rate": 0.05,
+      "infra_wk_usd": 92.0,
+      "net_wk_usd": -31.4,
+      "net_yr_usd": -1634.0,
+      "net_apy_pct": -8.2
+    },
+    {
+      "label": "ARBITRUM (Mature L2, 1 pools)",
+      "net": "arbitrum",
+      "tier": "Mature L2",
+      "cap_usd": 50000.0,
+      "gross_wk_usd": 1211.6,
+      "capture_rate": 0.05,
+      "infra_wk_usd": 92.0,
+      "net_wk_usd": -31.4,
+      "net_yr_usd": -1634.0,
+      "net_apy_pct": -3.3
+    }
+  ],
+  "liquidations": [
+    {
+      "chain": "arbitrum_aave3",
+      "hours_scanned": 16.7,
+      "events_found": 2,
+      "unique_bots": 2,
+      "est_events_per_wk": 20.2
+    },
+    {
+      "chain": "optimism_aave3",
+      "hours_scanned": 63.3,
+      "events_found": 220,
+      "unique_bots": 5,
+      "est_events_per_wk": 583.6
+    },
+    {
+      "chain": "sonic_all",
+      "hours_scanned": 14.2,
+      "events_found": 4,
+      "unique_bots": 4,
+      "est_events_per_wk": 47.2
+    },
+    {
+      "chain": "hyperevm_all",
+      "hours_scanned": 1.1,
+      "events_found": 0,
+      "unique_bots": 0,
+      "est_events_per_wk": 0.0
+    }
+  ],
+  "lending_tvl_usd": {
+    "Base": 3004118314.0,
+    "Arbitrum": 673114712.0,
+    "Optimism": 331713066.0,
+    "Sonic": 5197358.0,
+    "Hyperliquid L1": 1762073815.0,
+    "Unichain": 1641393.0,
+    "Ink": 519315498.0,
+    "Berachain": 10546678.0
+  }
+}
