@@ -234,20 +234,36 @@ def exact_kalshi_side_share(
     target_size: float,
     discount_factor: float,
 ) -> Tuple[float, bool]:
-    """Exact Kalshi LIP single-side scoring model (with tie-proportional / conservative ordering)."""
-    book = [(round(px * 100.0), qty, False) for px, qty in existing_bids if qty > 0]
-    if our_px is not None and our_qty > 0:
-        book.append((round(our_px * 100.0), float(our_qty), True))
-    book.sort(key=lambda x: (-x[0], 1 if x[2] else 0))
+    """Exact Kalshi LIP single-side scoring model with price-level pro-rata tie sharing.
 
-    tot_depth = sum(q for _, q, _ in book)
+    Groups resting bids by integer cent price level (descending). If a price level straddles
+    `target_size`, orders at that identical price level share the remaining `target_size` quota
+    proportionally (`our_q / (ex_q + our_q)`), matching Kalshi's snapshot scoring specification.
+    """
+    levels: Dict[int, List[float]] = {}  # px_c -> [ex_qty, our_qty]
+    for px, qty in existing_bids:
+        if qty > 0:
+            c = int(round(px * 100.0))
+            lv = levels.setdefault(c, [0.0, 0.0])
+            lv[0] += float(qty)
+    if our_px is not None and our_qty > 0:
+        c = int(round(our_px * 100.0))
+        lv = levels.setdefault(c, [0.0, 0.0])
+        lv[1] += float(our_qty)
+
+    if not levels:
+        return 0.0, False
+
+    sorted_px = sorted(levels.keys(), reverse=True)
+    tot_depth = sum(lv[0] + lv[1] for lv in levels.values())
     if tot_depth < target_size:
         return 0.0, False
 
+    # Reference price = highest price where cumulative depth reaches 20% of target_size
     cum = 0.0
-    ref_c = book[0][0]
-    for px_c, q, _ in book:
-        cum += q
+    ref_c = sorted_px[0]
+    for px_c in sorted_px:
+        cum += levels[px_c][0] + levels[px_c][1]
         if cum >= 0.20 * target_size:
             ref_c = px_c
             break
@@ -255,16 +271,19 @@ def exact_kalshi_side_share(
     rem = target_size
     tot_sc = 0.0
     our_sc = 0.0
-    for px_c, q, is_ours in book:
+    for px_c in sorted_px:
         if rem <= 0:
             break
-        take = min(q, rem)
+        ex_q, o_q = levels[px_c]
+        lvl_q = ex_q + o_q
+        if lvl_q <= 0:
+            continue
+        take = min(lvl_q, rem)
         rem -= take
-        dist = max(0.0, ref_c - px_c)
-        sc = take * (discount_factor ** dist)
-        tot_sc += sc
-        if is_ours:
-            our_sc += sc
+        w = discount_factor ** max(0.0, ref_c - px_c)
+        tot_sc += take * w
+        if o_q > 0:
+            our_sc += (take * (o_q / lvl_q)) * w
     return (our_sc / tot_sc if tot_sc > 0 else 0.0), True
 
 
